@@ -1,0 +1,152 @@
+/* Status Box: responsive rectangular severity card. */
+
+.status-box-wrap {
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+	padding: 12px;
+	display: flex;
+	align-items: stretch;
+	justify-content: stretch;
+}
+
+.status-box {
+	width: 100%;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	box-sizing: border-box;
+	padding: 18px;
+	border: 1px solid rgba(255, 255, 255, 0.10);
+	border-radius: 12px;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	gap: 12px;
+	position: relative;
+	transition: background-color .35s ease, color .35s ease;
+}
+
+.status-box-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	min-width: 0;
+}
+
+.status-box-state {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+}
+
+.status-box-dot {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, .28);
+	flex: 0 0 auto;
+}
+
+.status-box-state-label {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.status-box-count {
+	display: flex;
+	align-items: baseline;
+	gap: 5px;
+	flex: 0 0 auto;
+}
+
+.status-box-count strong {
+	font-size: 28px;
+	font-weight: 750;
+	line-height: 1;
+}
+
+.status-box-count small {
+	font-size: 11px;
+	font-weight: 550;
+	opacity: .82;
+}
+
+.status-box-scope {
+	align-self: center;
+	min-width: 0;
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.12;
+	text-align: center;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.status-box-detail {
+	min-width: 0;
+	font-size: 12px;
+	line-height: 1.2;
+	text-align: center;
+	opacity: .86;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.status-box.text-dark { color: #14181e; }
+.status-box.text-light { color: #fff; }
+
+.status-box.is-compact {
+	padding: 12px;
+	gap: 7px;
+	border-radius: 9px;
+}
+
+.status-box.is-compact .status-box-state {
+	font-size: 10px;
+	gap: 6px;
+}
+
+.status-box.is-compact .status-box-dot {
+	width: 9px;
+	height: 9px;
+}
+
+.status-box.is-compact .status-box-count strong { font-size: 21px; }
+.status-box.is-compact .status-box-count small { font-size: 9px; }
+.status-box.is-compact .status-box-scope { font-size: 18px; }
+.status-box.is-compact .status-box-detail { font-size: 10px; }
+
+.status-box.is-tiny {
+	padding: 9px;
+	grid-template-rows: auto minmax(0, 1fr);
+	gap: 4px;
+}
+
+.status-box.is-tiny .status-box-detail { display: none; }
+.status-box.is-tiny .status-box-state-label { display: none; }
+.status-box.is-tiny .status-box-count small { display: none; }
+.status-box.is-tiny .status-box-scope {
+	font-size: 15px;
+	-webkit-line-clamp: 2;
+}
+
+@keyframes status-box-pulse {
+	0% { box-shadow: 0 0 0 0 rgba(228, 89, 89, .55); }
+	70% { box-shadow: 0 0 0 10px rgba(228, 89, 89, 0); }
+	100% { box-shadow: 0 0 0 0 rgba(228, 89, 89, 0); }
+}
+
+.status-box.pulsing {
+	animation: status-box-pulse 1.8s infinite;
+}

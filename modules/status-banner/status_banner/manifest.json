@@ -1,0 +1,30 @@
+{
+    "manifest_version": 2.0,
+    "id": "status_banner",
+    "type": "widget",
+    "name": "Status Banner",
+    "namespace": "StatusBanner",
+    "version": "0.5.2",
+    "author": "Adam Potter",
+    "description": "A data-driven banner that colors itself by the worst active problem severity for a chosen host or host group, with a problem count. Regular or thin size.",
+    "widget": {
+        "size": {
+            "width": 24,
+            "height": 2
+        },
+        "js_class": "CWidgetStatusBanner"
+    },
+    "actions": {
+        "widget.status_banner.view": {
+            "class": "WidgetView"
+        }
+    },
+    "assets": {
+        "css": [
+            "widget.css"
+        ],
+        "js": [
+            "class.widget.js"
+        ]
+    }
+}

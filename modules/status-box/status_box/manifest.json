@@ -1,0 +1,30 @@
+{
+    "manifest_version": 2.0,
+    "id": "status_box",
+    "type": "widget",
+    "name": "Status Box",
+    "namespace": "StatusBox",
+    "version": "0.1.1",
+    "author": "Adam Potter",
+    "description": "A responsive rectangular status card colored by the worst active problem severity for a selected host or host group.",
+    "widget": {
+        "size": {
+            "width": 6,
+            "height": 4
+        },
+        "js_class": "CWidgetStatusBox"
+    },
+    "actions": {
+        "widget.status_box.view": {
+            "class": "WidgetView"
+        }
+    },
+    "assets": {
+        "css": [
+            "widget.css"
+        ],
+        "js": [
+            "class.widget.js"
+        ]
+    }
+}

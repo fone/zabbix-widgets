@@ -1,0 +1,115 @@
+/* Status Banner widget styles. */
+
+/*
+ * Wrapper fills the whole widget cell and centers the banner both ways.
+ * This is what removes the "dead space": the banner no longer has to be
+ * as tall as the cell — it sizes to its content and floats centered,
+ * with the leftover cell height distributed evenly above and below.
+ */
+.status-banner-wrap {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;      /* vertical centering */
+	justify-content: stretch;
+	box-sizing: border-box;
+	/* padding gives the pulse ring room to render without being clipped */
+	/* 12px inline matches the largest pulse spread so the side ring is visible. */
+	padding: 6px 12px;
+}
+
+.status-banner {
+	border-radius: 8px;
+	padding: 14px 22px;
+	width: 100%;
+	min-height: 0;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	transition: background-color .35s ease, color .35s ease;
+	position: relative;
+	box-sizing: border-box;
+	border: 0.5px solid rgba(255, 255, 255, 0.08);
+	/* NOTE: no overflow:hidden here — it would clip the pulse box-shadow */
+}
+
+.status-banner .sb-dot {
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.28);
+	flex: 0 0 auto;
+}
+
+.status-banner .sb-label {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.status-banner .sb-scope {
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.status-banner .sb-detail {
+	font-size: 13px;
+	opacity: 0.85;
+	line-height: 1.1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.status-banner .sb-count {
+	margin-left: auto;
+	font-size: 30px;
+	font-weight: 700;
+	line-height: 1;
+	flex: 0 0 auto;
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+}
+
+.status-banner .sb-count small {
+	font-size: 13px;
+	font-weight: 500;
+	opacity: 0.8;
+}
+
+.status-banner.text-dark { color: #14181e; }
+.status-banner.text-dark .sb-dot { background: rgba(0, 0, 0, 0.30); }
+.status-banner.text-light { color: #ffffff; }
+
+/* ---- compact (thin) variant ---- */
+.status-banner.compact {
+	padding: 8px 16px;
+	gap: 12px;
+	border-radius: 6px;
+}
+.status-banner.compact .sb-dot { width: 11px; height: 11px; }
+.status-banner.compact .sb-label { flex-direction: row; align-items: baseline; gap: 10px; }
+.status-banner.compact .sb-scope { font-size: 14px; }
+.status-banner.compact .sb-detail { font-size: 12px; }
+.status-banner.compact .sb-count { font-size: 18px; }
+.status-banner.compact .sb-count small { font-size: 11px; }
+
+/* ---- pulse (renders outside the banner box; needs wrapper padding) ---- */
+@keyframes sb-pulse {
+	0%   { box-shadow: 0 0 0 0 rgba(228, 89, 89, 0.55); }
+	70%  { box-shadow: 0 0 0 12px rgba(228, 89, 89, 0); }
+	100% { box-shadow: 0 0 0 0 rgba(228, 89, 89, 0); }
+}
+@keyframes sb-pulse-compact {
+	0%   { box-shadow: 0 0 0 0 rgba(228, 89, 89, 0.55); }
+	70%  { box-shadow: 0 0 0 7px rgba(228, 89, 89, 0); }
+	100% { box-shadow: 0 0 0 0 rgba(228, 89, 89, 0); }
+}
+.status-banner.pulsing { animation: sb-pulse 1.8s infinite; }
+.status-banner.compact.pulsing { animation: sb-pulse-compact 1.8s infinite; }
