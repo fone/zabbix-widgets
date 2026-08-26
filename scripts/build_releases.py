@@ -24,7 +24,10 @@ PRIVATE_PATTERNS = (
     re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE),
     re.compile(r"\bBearer\s+[A-Za-z0-9._-]{12,}\b", re.IGNORECASE),
 )
-TEXT_SUFFIXES = {".php", ".js", ".css", ".json", ".md", ".yaml", ".yml"}
+TEXT_SUFFIXES = {
+    ".php", ".js", ".css", ".json", ".md", ".yaml", ".yml",
+    ".ps1", ".py", ".sh", ".txt",
+}
 
 
 def digest(path: Path) -> str:
@@ -35,6 +38,16 @@ def assert_public_text(path: Path) -> None:
     text = path.read_text(errors="ignore")
     if any(pattern.search(text) for pattern in PRIVATE_PATTERNS):
         raise ValueError(f"Private environment reference found in {path}")
+
+
+def assert_repository_public_text() -> None:
+    """Scan every public text artifact, not only packaged widget files."""
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        if any(part in {".git", "dist", "__pycache__"} for part in path.parts):
+            continue
+        assert_public_text(path)
 
 
 def build_module(module_dir: Path, module_id: str) -> dict[str, object]:
@@ -94,12 +107,35 @@ def build_template() -> dict[str, object]:
     }
 
 
+def build_windows_installer() -> dict[str, object]:
+    source = ROOT / "agent-installers/windows/install-zabbix-agent2.ps1"
+    assert_public_text(source)
+    text = source.read_text()
+    version_match = re.search(r"(?m)^\s*Version:\s*(\d+\.\d+\.\d+)\s*$", text)
+    if version_match is None:
+        raise ValueError(f"Installer version is missing from {source}")
+
+    version = version_match.group(1)
+    target = DIST / f"install-zabbix-agent2-v{version}.ps1"
+    shutil.copyfile(source, target)
+    return {
+        "type": "installer",
+        "name": "windows_zabbix_agent2",
+        "version": version,
+        "archive": str(target.relative_to(ROOT)),
+        "sha256": digest(target),
+        "files": 1,
+    }
+
+
 def main() -> None:
+    assert_repository_public_text()
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
     results = [build_module(module_dir, module_id) for module_dir, module_id in MODULES]
     results.append(build_template())
+    results.append(build_windows_installer())
     (DIST / "checksums.json").write_text(json.dumps(results, indent=2) + "\n")
     for result in results:
         print(f"{result['archive']}  sha256={result['sha256']}")

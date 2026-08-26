@@ -1,6 +1,6 @@
 # Zabbix Widgets
 
-Community dashboard widgets for Zabbix, built and maintained by **Adam Potter**.
+Community dashboard widgets and deployment utilities for Zabbix, built and maintained by **Adam Potter**.
 
 These modules provide clean, glanceable status components for Zabbix dashboards. Problem-aware widgets read the same trigger state used by Zabbix alerting instead of inventing a second health calculation.
 
@@ -14,6 +14,14 @@ These modules provide clean, glanceable status components for Zabbix dashboards.
 | [Problem Box](modules/problem-box/) | Simplified active-problems list with host links | Host or group | 0.2.0 |
 
 The Technitium Box requires the companion [Technitium DNS template](templates/technitium-dns/).
+
+## Agent installers
+
+| Platform | Utility | Purpose | Version |
+|---|---|---|---|
+| Windows | [Zabbix Agent 2 installer](agent-installers/windows/) | Silent, verified MSI installation for local or remote PowerShell deployment | 1.0.0 |
+
+The Windows installer validates the official MSI signature, prevents automatic restarts, verifies the resulting service and configuration, and supports a no-change `-WhatIf` preview.
 
 ## Preview
 
@@ -91,6 +99,8 @@ modules/
   problem-box/
 templates/
   technitium-dns/
+agent-installers/
+  windows/
 scripts/
   validate.sh
   build_releases.py

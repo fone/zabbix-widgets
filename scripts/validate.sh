@@ -9,7 +9,7 @@ MODULES=(
   "problem-box/problem_box"
 )
 
-for command in php node python3; do
+for command in php node python3 pwsh; do
   if ! command -v "$command" >/dev/null 2>&1; then
     printf 'Missing required command: %s\n' "$command" >&2
     exit 127
@@ -37,6 +37,7 @@ for module in "${MODULES[@]}"; do
 done
 
 python3 "$ROOT/scripts/test_technitium_template.py"
+pwsh -NoLogo -NoProfile -File "$ROOT/agent-installers/windows/tests/test-installer.ps1"
 python3 "$ROOT/scripts/build_releases.py"
 
 printf 'All validation checks passed.\n'
