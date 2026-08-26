@@ -4,6 +4,8 @@ A compact active-problems list for Zabbix 7.4 dashboards. It shows the host as a
 
 Problem Box is intentionally simpler than Zabbix's stock Problems widget. It omits time, duration, acknowledgement, and update columns for wallboards where the current problem and affected host are the important parts.
 
+![Problem Box preview](../../assets/problem-box.png)
+
 ## Status contract
 
 The controller first resolves enabled, monitored, non-dependent triggers in the selected scope, then queries unresolved and unsuppressed root problems for those trigger IDs. This excludes disabled-trigger orphans, recently resolved events, symptom events, and dependency-suppressed cascades.

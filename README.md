@@ -25,6 +25,10 @@ The Technitium Box requires the companion [Technitium DNS template](templates/te
 
 ![Status Box](assets/status-box.png)
 
+### Problem Box
+
+![Problem Box](assets/problem-box.png)
+
 ## Compatibility
 
 - Designed for Zabbix **7.4**
