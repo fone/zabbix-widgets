@@ -17,6 +17,8 @@ jobs:
           php --version
           node --version
           python3 --version
+      - name: Python dependencies
+        run: python3 -m pip install -r requirements-dev.txt
       - name: Validate modules
         run: ./scripts/validate.sh
       - name: Upload release candidates

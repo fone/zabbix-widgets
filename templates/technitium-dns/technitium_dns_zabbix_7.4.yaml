@@ -1,0 +1,264 @@
+zabbix_export:
+  version: '7.4'
+  template_groups:
+    - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+      name: Templates/Applications
+  templates:
+    - uuid: 4bc6f915d354435d82c53d3329837431
+      template: 'Technitium DNS'
+      name: 'Technitium DNS'
+      vendor:
+        name: 'Adam Potter'
+        version: 1.0.0
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: eb36bc7e12024afd87d00dd8a3474c67
+          name: 'Technitium: Authoritative'
+          type: HTTP_AGENT
+          key: technitium.authoritative
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalAuthoritative
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastDay&utc=true'
+        - uuid: 2f5d8e48df8a4eecbe92a7044973bf9f
+          name: 'Technitium: Total Blocked'
+          type: HTTP_AGENT
+          key: technitium.blocked
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalBlocked
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastDay&utc=true'
+        - uuid: 4c35a9b2f7c4408393aeddd56f2f1c4e
+          name: 'Technitium: Cached'
+          type: HTTP_AGENT
+          key: technitium.cached
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalCached
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastDay&utc=true'
+        - uuid: 5d70103e2a8e402184e04beb0627bfe7
+          name: 'Technitium: Total Clients'
+          type: HTTP_AGENT
+          key: technitium.clients
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalClients
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastDay&utc=true'
+        - uuid: 05ba11f8da004493823623158f176e6d
+          name: 'Technitium: Total Dropped'
+          type: HTTP_AGENT
+          key: technitium.dropped
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalDropped
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastDay&utc=true'
+        - uuid: 26a416909ef147eabaf5fb7d23fd2b90
+          name: 'Technitium: Clients (Last Hour)'
+          type: HTTP_AGENT
+          key: technitium.lasthour.clients
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalClients
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastHour&utc=true'
+        - uuid: b1e4a7c9d2f04e1198a2c6f5e3b70a11
+          name: 'Technitium: Queries (Last Hour)'
+          type: HTTP_AGENT
+          key: technitium.lasthour.queries
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalQueries
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastHour&utc=true'
+          triggers:
+            - uuid: a82ac512961b401caffd399476439174
+              expression: 'nodata(/Technitium DNS/technitium.lasthour.queries,{$TECHNITIUM.NODATA})=1'
+              name: 'Technitium: Resolver not polling (no data)'
+              priority: HIGH
+              description: 'The LastHour queries item has returned no data. The Technitium API is unreachable, the service is down, or the host is offline.'
+            - uuid: f3c9aeab1c2245ec9c4e5bb867718880
+              expression: 'last(/Technitium DNS/technitium.lasthour.queries)<{$TECHNITIUM.QUERIES.MIN}'
+              name: 'Technitium: Resolver went silent (last hour)'
+              priority: WARNING
+              description: 'Query volume in the last hour fell below the floor. Clients may have been pointed at a different resolver (DHCP/split-horizon issue) or the listener is not serving.'
+              dependencies:
+                - name: 'Technitium: Resolver not polling (no data)'
+                  expression: 'nodata(/Technitium DNS/technitium.lasthour.queries,{$TECHNITIUM.NODATA})=1'
+        - uuid: b2957b8fcbfd4c63a406eb4d232946db
+          name: 'Technitium: Recursive (Last Hour)'
+          type: HTTP_AGENT
+          key: technitium.lasthour.recursive
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalRecursive
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastHour&utc=true'
+        - uuid: c2f5b8d0e3a14f22a9b3d7f6e4c81b22
+          name: 'Technitium: Server Failures (Last Hour)'
+          type: HTTP_AGENT
+          key: technitium.lasthour.serverfail
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalServerFailure
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastHour&utc=true'
+          triggers:
+            - uuid: 3240138e9c734622b6db3f127271d3b3
+              expression: 'last(/Technitium DNS/technitium.lasthour.serverfail)>{$TECHNITIUM.SERVFAIL.WARN} and last(/Technitium DNS/technitium.lasthour.serverfail)<={$TECHNITIUM.SERVFAIL.HIGH}'
+              name: 'Technitium: SERVFAIL burst (last hour)'
+              priority: WARNING
+              description: 'Server failures in the last hour exceeded the warning floor. Possible upstream resolution issue or early DNSSEC/clock-skew symptom.'
+              dependencies:
+                - name: 'Technitium: Resolver not polling (no data)'
+                  expression: 'nodata(/Technitium DNS/technitium.lasthour.queries,{$TECHNITIUM.NODATA})=1'
+            - uuid: ba96f7229f974fe088c7ad84e6955e06
+              expression: 'last(/Technitium DNS/technitium.lasthour.serverfail)>{$TECHNITIUM.SERVFAIL.HIGH}'
+              name: 'Technitium: SERVFAIL storm (last hour)'
+              priority: HIGH
+              description: 'Server failures in the last hour crossed the storm threshold. Strong indicator of DNSSEC validation failure (clock skew), broken forwarders, or upstream outage.'
+              dependencies:
+                - name: 'Technitium: Resolver not polling (no data)'
+                  expression: 'nodata(/Technitium DNS/technitium.lasthour.queries,{$TECHNITIUM.NODATA})=1'
+        - uuid: 8fe42836cb4a4d76a67a3f59a098c667
+          name: 'Technitium: NXDOMAIN Responses'
+          type: HTTP_AGENT
+          key: technitium.nxdomain
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalNxDomain
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastDay&utc=true'
+        - uuid: 36d62e5f6cd94c6ebedd156e7a186a64
+          name: 'Technitium: Recursive'
+          type: HTTP_AGENT
+          key: technitium.recursive
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalRecursive
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastDay&utc=true'
+        - uuid: a7b91e222af04ad283fa3353879aa422
+          name: 'Technitium: Server Failures'
+          type: HTTP_AGENT
+          key: technitium.server.failures
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalServerFailure
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastDay&utc=true'
+        - uuid: 03d9f7191d6447ee9d55210c1fb2f632
+          name: 'Technitium: Top Clients'
+          type: HTTP_AGENT
+          key: technitium.top.clients
+          value_type: TEXT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.topClients
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastDay&utc=true'
+        - uuid: a85af5f3eecf4069b6c541de22f0a180
+          name: 'Technitium: Top Clients Formatted'
+          type: DEPENDENT
+          key: technitium.top.clients.formatted
+          value_type: TEXT
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  try {
+                      var clients = JSON.parse(value);
+                      var result = "Top Clients\nClient\tQueries\n";
+
+                      for (var i = 0; i < clients.length; i++) {
+                          result += String(clients[i].name || '') + "\t" + String(clients[i].hits || 0) + "\n";
+                      }
+                      return result;
+                  } catch (e) {
+                      return "Format error: " + e.message;
+                  }
+          master_item:
+            key: technitium.top.clients
+        - uuid: 017790eda39b4f2896bdf4e006a6318d
+          name: 'Technitium: Total Queries'
+          type: HTTP_AGENT
+          key: technitium.total.queries
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.stats.totalQueries
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/dashboard/stats/get?token={$TECHNITIUM.TOKEN}&type=LastDay&utc=true'
+        - uuid: 1ec0903ff92848af855c14cfb707ddae
+          name: 'Technitium: Update Available'
+          type: HTTP_AGENT
+          key: technitium.update.available
+          delay: '{$TECHNITIUM.UPDATE.CHECK.INTERVAL}'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.updateAvailable
+            - type: JAVASCRIPT
+              parameters:
+                - 'return (String(value).toLowerCase()===''true'')?1:0;'
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/user/checkForUpdate?token={$TECHNITIUM.TOKEN}'
+          triggers:
+            - uuid: 40efb5263b9f49b7870af5eef69f40a5
+              expression: 'last(/Technitium DNS/technitium.update.available)=1'
+              name: 'Technitium: Update available'
+              priority: INFO
+              description: 'A newer Technitium DNS Server release is available on this host. Read the changelog for breaking changes before patching. Resolves automatically once updated.'
+        - uuid: f1a99ebef8c744fca2822d02c313c5cd
+          name: 'Technitium: Current Version'
+          type: HTTP_AGENT
+          key: technitium.version
+          delay: '{$TECHNITIUM.UPDATE.CHECK.INTERVAL}'
+          value_type: TEXT
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.response.currentVersion
+          url: '{$TECHNITIUM.SCHEME}://{HOST.CONN}:{$TECHNITIUM.PORT}/api/user/checkForUpdate?token={$TECHNITIUM.TOKEN}'
+      macros:
+        - macro: '{$TECHNITIUM.NODATA}'
+          value: 15m
+          description: 'Window with no LastHour data before flagging the resolver as not polling.'
+        - macro: '{$TECHNITIUM.PORT}'
+          value: '5380'
+          description: 'Technitium DNS Server web console/API port.'
+        - macro: '{$TECHNITIUM.QUERIES.MIN}'
+          value: '5'
+          description: 'Minimum queries per hour before the resolver is considered silent. Lower this value on low-volume or authoritative-only hosts.'
+        - macro: '{$TECHNITIUM.RECURSIVE.ENABLED}'
+          value: '1'
+          description: 'Set to 0 on authoritative-only hosts to suppress the recursion-stalled trigger.'
+        - macro: '{$TECHNITIUM.RECURSIVE.MIN}'
+          value: '1'
+          description: 'Minimum recursive queries per hour expected on a recursive resolver.'
+        - macro: '{$TECHNITIUM.SCHEME}'
+          value: http
+          description: 'Technitium API scheme. Set to https when TLS is enabled.'
+        - macro: '{$TECHNITIUM.SERVFAIL.HIGH}'
+          value: '200'
+          description: 'Server failures per hour that trigger a high-severity storm alert.'
+        - macro: '{$TECHNITIUM.SERVFAIL.WARN}'
+          value: '50'
+          description: 'Server failures per hour that trigger a warning.'
+        - macro: '{$TECHNITIUM.TOKEN}'
+          type: SECRET_TEXT
+        - macro: '{$TECHNITIUM.UPDATE.CHECK.INTERVAL}'
+          value: 12h
+          description: 'How often to poll Technitium checkForUpdate. Keep slow (12-24h) - it calls out to Technitium servers and spams logs if polled frequently.'
+  triggers:
+    - uuid: db713c65006749dfb81c3e7df2b763b4
+      expression: 'last(/Technitium DNS/technitium.lasthour.recursive)<{$TECHNITIUM.RECURSIVE.MIN} and last(/Technitium DNS/technitium.lasthour.queries)>100 and {$TECHNITIUM.RECURSIVE.ENABLED}=1'
+      name: 'Technitium: Recursion stalled (last hour)'
+      priority: HIGH
+      description: 'Queries are arriving but recursive resolution has flatlined, indicating an upstream/forwarder failure. Suppressed on authoritative-only hosts via {$TECHNITIUM.RECURSIVE.ENABLED}=0.'
+      dependencies:
+        - name: 'Technitium: Resolver not polling (no data)'
+          expression: 'nodata(/Technitium DNS/technitium.lasthour.queries,{$TECHNITIUM.NODATA})=1'

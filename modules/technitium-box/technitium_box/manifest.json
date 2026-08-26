@@ -1,0 +1,30 @@
+{
+    "manifest_version": 2.0,
+    "id": "technitium_box",
+    "type": "widget",
+    "name": "Technitium Box",
+    "namespace": "TechnitiumBox",
+    "version": "0.6.0",
+    "author": "Adam Potter",
+    "description": "A responsive per-host tile for a Technitium DNS server. Colored by the host's worst active problem (same source as triggers); displays the latest values of chosen items. Reads Zabbix items - requires the Technitium template.",
+    "widget": {
+        "size": {
+            "width": 6,
+            "height": 4
+        },
+        "js_class": "CWidgetTechnitiumBox"
+    },
+    "actions": {
+        "widget.technitium_box.view": {
+            "class": "WidgetView"
+        }
+    },
+    "assets": {
+        "css": [
+            "widget.css"
+        ],
+        "js": [
+            "class.widget.js"
+        ]
+    }
+}
