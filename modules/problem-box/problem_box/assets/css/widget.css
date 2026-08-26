@@ -1,0 +1,106 @@
+/* Problem Box: clean active-problems list. */
+
+.pbox {
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: 8px;
+}
+
+.pbox-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 9px 13px;
+	border-bottom: 0.5px solid rgba(255, 255, 255, 0.06);
+	flex: 0 0 auto;
+}
+.pbox-title {
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.pbox-count {
+	font-size: 11px;
+	font-weight: 700;
+	color: #14181e;
+	background: #E45959;
+	padding: 2px 9px;
+	border-radius: 20px;
+	white-space: nowrap;
+	flex: 0 0 auto;
+}
+.pbox-count.clean { background: #59DB8F; }
+.pbox-count.unconfigured { background: #97AAB3; }
+
+.pbox-list {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+}
+
+.prow {
+	display: flex;
+	align-items: stretch;
+	border-bottom: 0.5px solid rgba(255, 255, 255, 0.04);
+	transition: background .15s;
+}
+.prow:last-child { border-bottom: none; }
+.prow:hover { background: rgba(255, 255, 255, 0.03); }
+
+.prow-bar { width: 3px; flex: 0 0 auto; }
+.prow-bar.s-notclass { background: #97AAB3; }
+.prow-bar.s-info     { background: #7499FF; }
+.prow-bar.s-warning  { background: #FFC859; }
+.prow-bar.s-average  { background: #FFA059; }
+.prow-bar.s-high     { background: #E97659; }
+.prow-bar.s-disaster { background: #E45959; }
+
+.prow-body { padding: 8px 12px; min-width: 0; flex: 1 1 auto; }
+.prow-host {
+	font-size: 11px;
+	color: #8a95a1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.prow-prob {
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.25;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.prow-prob a { color: inherit; text-decoration: none; }
+.prow-prob a:hover { text-decoration: underline; }
+
+.prow-link {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	padding: 0 11px;
+	color: #8a95a1;
+	opacity: 0;
+	transition: opacity .15s;
+}
+.prow:hover .prow-link { opacity: 1; }
+.prow-link svg { width: 15px; height: 15px; }
+
+.pbox-empty {
+	flex: 1 1 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 22px;
+	color: #8a95a1;
+	font-size: 13px;
+}

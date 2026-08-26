@@ -1,0 +1,30 @@
+{
+    "manifest_version": 2.0,
+    "id": "problem_box",
+    "type": "widget",
+    "name": "Problem Box",
+    "namespace": "ProblemBox",
+    "version": "0.2.0",
+    "author": "Adam Potter",
+    "description": "A clean active-problems list: host + problem, subtle severity bar, and per-row link to the host's filtered Problems view. Host or host group scope.",
+    "widget": {
+        "size": {
+            "width": 12,
+            "height": 6
+        },
+        "js_class": "CWidgetProblemBox"
+    },
+    "actions": {
+        "widget.problem_box.view": {
+            "class": "WidgetView"
+        }
+    },
+    "assets": {
+        "css": [
+            "widget.css"
+        ],
+        "js": [
+            "class.widget.js"
+        ]
+    }
+}

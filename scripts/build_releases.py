@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import zipfile
 
@@ -15,10 +16,28 @@ TESTED_ZABBIX = "7.4.13"
 MODULES = [
     (ROOT / "modules/status-banner/status_banner", "status_banner"),
     (ROOT / "modules/status-box/status_box", "status_box"),
+    (ROOT / "modules/technitium-box/technitium_box", "technitium_box"),
+    (ROOT / "modules/problem-box/problem_box", "problem_box"),
 ]
+PRIVATE_PATTERNS = (
+    re.compile(r"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b"),
+    re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE),
+    re.compile(r"\bBearer\s+[A-Za-z0-9._-]{12,}\b", re.IGNORECASE),
+)
+TEXT_SUFFIXES = {".php", ".js", ".css", ".json", ".md", ".yaml", ".yml"}
 
 
-def build(module_dir: Path, module_id: str) -> dict[str, object]:
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def assert_public_text(path: Path) -> None:
+    text = path.read_text(errors="ignore")
+    if any(pattern.search(text) for pattern in PRIVATE_PATTERNS):
+        raise ValueError(f"Private environment reference found in {path}")
+
+
+def build_module(module_dir: Path, module_id: str) -> dict[str, object]:
     manifest = json.loads((module_dir / "manifest.json").read_text())
     if manifest["id"] != module_id:
         raise ValueError(f"Manifest ID mismatch in {module_dir}")
@@ -28,9 +47,8 @@ def build(module_dir: Path, module_id: str) -> dict[str, object]:
     for path in module_dir.rglob("*"):
         if path.is_symlink():
             raise ValueError(f"Symlinks are not allowed in release archives: {path}")
-        if path.is_file() and path.suffix.lower() in {".php", ".js", ".css", ".json", ".md"}:
-            if "tempstop" in path.read_text(errors="ignore").lower():
-                raise ValueError(f"Environment-specific reference found in {path}")
+        if path.is_file() and path.suffix.lower() in TEXT_SUFFIXES:
+            assert_public_text(path)
 
     version = manifest["version"]
     archive = DIST / f"{module_id}-v{version}-zabbix-{TESTED_ZABBIX}.zip"
@@ -51,13 +69,28 @@ def build(module_dir: Path, module_id: str) -> dict[str, object]:
         if roots != {module_id}:
             raise ValueError(f"Unsafe archive root in {archive}: {roots}")
 
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     return {
+        "type": "widget",
         "module": module_id,
         "version": version,
         "archive": str(archive.relative_to(ROOT)),
-        "sha256": digest,
+        "sha256": digest(archive),
         "files": len(files),
+    }
+
+
+def build_template() -> dict[str, object]:
+    source = ROOT / "templates/technitium-dns/technitium_dns_zabbix_7.4.yaml"
+    assert_public_text(source)
+    target = DIST / source.name
+    shutil.copyfile(source, target)
+    return {
+        "type": "template",
+        "name": "technitium_dns",
+        "version": "7.4",
+        "archive": str(target.relative_to(ROOT)),
+        "sha256": digest(target),
+        "files": 1,
     }
 
 
@@ -65,7 +98,8 @@ def main() -> None:
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
-    results = [build(module_dir, module_id) for module_dir, module_id in MODULES]
+    results = [build_module(module_dir, module_id) for module_dir, module_id in MODULES]
+    results.append(build_template())
     (DIST / "checksums.json").write_text(json.dumps(results, indent=2) + "\n")
     for result in results:
         print(f"{result['archive']}  sha256={result['sha256']}")
